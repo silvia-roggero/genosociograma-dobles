@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Genosociograma y Dobles Transgeneracionales</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --panel: #ffffff;
+      --ink: #1b222c;
+      --muted: #5c6675;
+      --coachee-bond: #c92a2a;
+      --other-bond: #2563eb;
+      --accent: #1f4e78;
+      --accent-soft: #e8f0f8;
+      --border: #d5dce4;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    header.topbar {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--ink);
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      background: #eef2f6;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      background: #173c5d;
+    }
+
+    button.toggle-active {
+      background: #dbeafe;
+      color: #1e3a8a;
+      border-color: #93c5fd;
+    }
+
+    button.opt-btn {
+      width: 100%;
+      text-align: left;
+      background: #f8fafc;
+      border-style: dashed;
+      border-color: #94a3b8;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    button.opt-btn.open {
+      background: var(--accent-soft);
+      border-style: solid;
+      border-color: var(--accent);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      min-height: calc(100vh - 58px);
+    }
+
+    aside.sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 14px;
+      overflow-y: auto;
+      max-height: calc(100vh - 58px);
+    }
+
+    .section-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      background: #fafbfc;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--accent);
+      margin: 0 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .field {
+      margin-bottom: 8px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 12.5px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .checkbox-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      margin: 4px 0 8px;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .action-row button.primary {
+      flex: 1;
+    }
+
+    .loaded-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 230px;
+      overflow-y: auto;
+    }
+
+    .loaded-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 11.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .loaded-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .loaded-dates {
+      color: var(--muted);
+      font-size: 10.5px;
+    }
+
+    .item-btns {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .btn-edit {
+      padding: 2px 7px;
+      font-size: 11px;
+      color: var(--accent);
+      border-color: #bfd4e8;
+      background: var(--accent-soft);
+    }
+
+    .btn-del {
+      padding: 2px 7px;
+      font-size: 11px;
+      color: #b91c1c;
+      border-color: #fecaca;
+      background: #fff5f5;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    main.workspace {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .canvas-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .print-tree-title {
+      display: none;
+    }
+
+    .canvas-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      font-size: 11.5px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch-red {
+      width: 18px;
+      height: 2px;
+      background: var(--coachee-bond);
+      display: inline-block;
+    }
+
+    .swatch-blue {
+      width: 18px;
+      height: 1.5px;
+      background: var(--other-bond);
+      display: inline-block;
+    }
+
+    #svgContainer {
+      width: 100%;
+      height: 560px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      overflow: hidden;
+      position: relative;
+      cursor: grab;
+    }
+
+    #svgContainer.dragging {
+      cursor: grabbing;
+    }
+
+    svg#genoSvg {
+      width: 100%;
+      height: 100%;
+      user-select: none;
+    }
+
+    .sheet-two {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .sheet-two h2 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      color: var(--accent);
+    }
+
+    .nomenclature-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+      background: var(--accent-soft);
+      border: 1px solid #bfd4e8;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    table.matches-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    table.matches-table th,
+    table.matches-table td {
+      border: 1px solid var(--border);
+      padding: 7px 9px;
+      text-align: left;
+    }
+
+    table.matches-table th {
+      background: #f1f5f9;
+      color: var(--ink);
+    }
+
+    .badge-coachee {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 11.5px;
+    }
+
+    .badge-other {
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 11.5px;
+    }
+
+    .print-only-header {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+
+      body {
+        background: #fff;
+        font-size: 14px;
+      }
+
+      header.topbar,
+      aside.sidebar,
+      .canvas-header {
+        display: none !important;
+      }
+
+      .layout {
+        display: block;
+      }
+
+      main.workspace {
+        padding: 0;
+        gap: 0;
+      }
+
+      .canvas-card {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        margin: 0;
+        page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .print-tree-title {
+        display: block;
+        font-size: 18px;
+        font-weight: 700;
+        color: #1b222c;
+        margin: 0 0 4mm;
+        line-height: 1.2;
+      }
+
+      #svgContainer {
+        width: 100%;
+        height: 174mm;
+        border: none;
+        border-radius: 0;
+      }
+
+      .sheet-two {
+        border: none;
+        padding: 2mm 0 0;
+      }
+
+      .sheet-two h2 {
+        font-size: 20px;
+        margin-bottom: 12px;
+      }
+
+      .nomenclature-box {
+        font-size: 14.5px;
+        line-height: 1.4;
+      }
+
+      table.matches-table {
+        font-size: 14.5px;
+      }
+
+      table.matches-table th,
+      table.matches-table td {
+        padding: 8px 10px;
+      }
+
+      .print-only-header {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Genosociograma y Dobles Transgeneracionales</h1>
+      <p>Día y mes · Margen ±10 días (D, C, LM, M-N) · Hombre △ / Mujer ○ · Rama paterna izq. / materna der. · A4 apaisado</p>
+    </div>
+    <div class="toolbar">
+      <button type="button" onclick="loadExampleCase()">Cargar caso de ejemplo</button>
+      <button type="button" id="btnToggleOtherBonds" class="toggle-active" onclick="toggleOtherBonds()">
+        Ocultar dobles no coachee (azules)
+      </button>
+      <button type="button" onclick="fitTreeToScreen()">Encuadrar todo</button>
+      <button type="button" class="primary" onclick="handlePrintA4()">Exportar PDF A4 (2 hojas)</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <!-- Formulario principal: Coachee, Ancestros, Pareja e Hijos del Coachee -->
+      <div class="section-box">
+        <div class="section-title">
+          <span id="formModeLabel">1. Cargar persona al árbol</span>
+          <span id="editingBadge" style="font-size:10.5px; color:#b91c1c;"></span>
+        </div>
+
+        <div class="field">
+          <label>Rol / lugar en el árbol</label>
+          <select id="f_slot" onchange="onSlotChange()">
+            <optgroup label="Coachee">
+              <option value="coachee">Coachee</option>
+            </optgroup>
+            <optgroup label="Padres">
+              <option value="father">Padre</option>
+              <option value="mother">Madre</option>
+            </optgroup>
+            <optgroup label="Abuelos">
+              <option value="pgf">Abuelo paterno</option>
+              <option value="pgm">Abuela paterna</option>
+              <option value="mgf">Abuelo materno</option>
+              <option value="mgm">Abuela materna</option>
+            </optgroup>
+            <optgroup label="Bisabuelos">
+              <option value="ggf_pgf">Bisabuelo paterno (padre abuelo pat.)</option>
+              <option value="ggm_pgf">Bisabuela paterna (madre abuelo pat.)</option>
+              <option value="ggf_pgm">Bisabuelo paterno (padre abuela pat.)</option>
+              <option value="ggm_pgm">Bisabuela paterna (madre abuela pat.)</option>
+              <option value="ggf_mgf">Bisabuelo materno (padre abuelo mat.)</option>
+              <option value="ggm_mgf">Bisabuela materna (madre abuelo mat.)</option>
+              <option value="ggf_mgm">Bisabuelo materno (padre abuela mat.)</option>
+              <option value="ggm_mgm">Bisabuela materna (madre abuela mat.)</option>
+            </optgroup>
+            <optgroup label="Pareja e hijos del Coachee">
+              <option value="coachee_partner">Pareja del Coachee</option>
+              <option value="coachee_child">Hijo/a o aborto del Coachee</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Nombre (sin apellido)</label>
+          <input type="text" id="f_name" placeholder="Ej: Lucía María Elena" />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>Nac. Día (1-31)</label>
+            <input type="number" id="f_bDay" min="1" max="31" placeholder="Día" />
+          </div>
+          <div class="field">
+            <label>Nac. Mes (1-12)</label>
+            <input type="number" id="f_bMonth" min="1" max="12" placeholder="Mes" />
+          </div>
+        </div>
+
+        <div id="deathFieldsGroup" class="field-row">
+          <div class="field">
+            <label>Fallec. Día (1-31)</label>
+            <input type="number" id="f_dDay" min="1" max="31" placeholder="Opcional" />
+          </div>
+          <div class="field">
+            <label>Fallec. Mes (1-12)</label>
+            <input type="number" id="f_dMonth" min="1" max="12" placeholder="Opcional" />
+          </div>
+        </div>
+
+        <div id="sexAndStatusRow" class="field-row">
+          <div class="field">
+            <label>Sexo / tipo</label>
+            <select id="f_sex">
+              <option value="F">Mujer (○)</option>
+              <option value="M">Hombre (△)</option>
+              <option value="miscarriage">Aborto espontáneo (△)</option>
+              <option value="abortion">Aborto provocado (✕)</option>
+            </select>
+          </div>
+          <div class="field" id="unionStatusField">
+            <label>Unión con pareja</label>
+            <select id="f_unionStatus">
+              <option value="marriage">Matrimonio (=)</option>
+              <option value="union">Convivencia (-)</option>
+              <option value="divorce">Divorcio (//)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="checkbox-inline" id="deceasedCheckRow">
+          <input type="checkbox" id="f_deceased" />
+          <label for="f_deceased" style="margin:0; font-weight:500;">Fallecido/a</label>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="primary" onclick="addOrUpdatePersonToTree()">Agregar al Árbol</button>
+          <button type="button" onclick="clearMainForm()">Limpiar</button>
+        </div>
+      </div>
+
+      <!-- Personas ya cargadas en el árbol (para editar o quitar) -->
+      <div class="section-box">
+        <div class="section-title">
+          <span>2. Personas cargadas en el árbol</span>
+          <span id="loadedCountBadge" style="font-size:11px; color:var(--muted);">0</span>
+        </div>
+        <div class="loaded-list" id="loadedPeopleList"></div>
+      </div>
+
+      <!-- Botones complementarios opcionales -->
+      <div class="section-box">
+        <div class="section-title">3. Complementos opcionales</div>
+
+        <button type="button" id="btnOptPartners" class="opt-btn" onclick="toggleOptionalSection('partners')">
+          + Agregar otras parejas con hijos (si se conocen datos)
+        </button>
+        <div id="optPartnersBox" class="hidden" style="margin-bottom:10px;">
+          <div class="field">
+            <label>¿Con quién tuvo otros hijos?</label>
+            <select id="ep_owner">
+              <option value="coachee">Otra pareja del Coachee</option>
+              <option value="father">Otra pareja del Padre</option>
+              <option value="mother">Otra pareja de la Madre</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Nombre de la pareja</label>
+            <input type="text" id="ep_name" placeholder="Ej: Beatriz Elena" />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Nac. Día</label>
+              <input type="number" id="ep_bDay" min="1" max="31" />
+            </div>
+            <div class="field">
+              <label>Nac. Mes</label>
+              <input type="number" id="ep_bMonth" min="1" max="12" />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Fallec. Día</label>
+              <input type="number" id="ep_dDay" min="1" max="31" />
+            </div>
+            <div class="field">
+              <label>Fallec. Mes</label>
+              <input type="number" id="ep_dMonth" min="1" max="12" />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Sexo pareja</label>
+              <select id="ep_sex">
+                <option value="F">Mujer (○)</option>
+                <option value="M">Hombre (△)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Unión</label>
+              <select id="ep_union">
+                <option value="marriage">Matrimonio (=)</option>
+                <option value="union">Convivencia (-)</option>
+                <option value="divorce">Divorcio (//)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Nombre del hijo/a de esta pareja</label>
+            <input type="text" id="ep_childName" placeholder="Opcional" />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Hijo/a Nac. Día</label>
+              <input type="number" id="ep_cbDay" min="1" max="31" />
+            </div>
+            <div class="field">
+              <label>Hijo/a Nac. Mes</label>
+              <input type="number" id="ep_cbMonth" min="1" max="12" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Sexo del hijo/a</label>
+            <select id="ep_cSex">
+              <option value="M">Hombre (△)</option>
+              <option value="F">Mujer (○)</option>
+            </select>
+          </div>
+          <button type="button" style="width:100%" onclick="addExtraPartnerWithChild()">Agregar al Árbol</button>
+        </div>
+
+        <button type="button" id="btnOptSiblings" class="opt-btn" onclick="toggleOptionalSection('siblings')">
+          + Agregar hermanos del coachee (indicar N.º de hijo)
+        </button>
+        <div id="optSiblingsBox" class="hidden">
+          <div class="field">
+            <label>Nombre del hermano/a</label>
+            <input type="text" id="sib_name" placeholder="Ej: Gabriel Eduardo" />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Nac. Día</label>
+              <input type="number" id="sib_bDay" min="1" max="31" />
+            </div>
+            <div class="field">
+              <label>Nac. Mes</label>
+              <input type="number" id="sib_bMonth" min="1" max="12" />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Fallec. Día</label>
+              <input type="number" id="sib_dDay" min="1" max="31" placeholder="Opcional" />
+            </div>
+            <div class="field">
+              <label>Fallec. Mes</label>
+              <input type="number" id="sib_dMonth" min="1" max="12" placeholder="Opcional" />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Sexo</label>
+              <select id="sib_sex">
+                <option value="M">Hombre (△)</option>
+                <option value="F">Mujer (○)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>¿Qué N.º de hijo es?</label>
+              <select id="sib_order">
+                <option value="1">1.º hijo/a</option>
+                <option value="2">2.º hijo/a</option>
+                <option value="3">3.º hijo/a</option>
+                <option value="4">4.º hijo/a</option>
+                <option value="5">5.º hijo/a</option>
+                <option value="6">6.º hijo/a</option>
+                <option value="7">7.º hijo/a</option>
+                <option value="8">8.º hijo/a</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Posición del Coachee en la fratría</label>
+            <select id="coachee_order_select" onchange="updateCoacheeBirthOrder(this.value)">
+              <option value="1">Coachee es 1.º hijo/a</option>
+              <option value="2">Coachee es 2.º hijo/a</option>
+              <option value="3">Coachee es 3.º hijo/a</option>
+              <option value="4">Coachee es 4.º hijo/a</option>
+              <option value="5">Coachee es 5.º hijo/a</option>
+              <option value="6">Coachee es 6.º hijo/a</option>
+              <option value="7">Coachee es 7.º hijo/a</option>
+              <option value="8">Coachee es 8.º hijo/a</option>
+            </select>
+          </div>
+          <button type="button" style="width:100%" onclick="addSiblingToTree()">Agregar al Árbol</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <div class="canvas-card">
+        <div id="printTreeTitle" class="print-tree-title">Árbol Transgeneracional de:</div>
+        <div class="canvas-header">
+          <div>
+            <strong>Hoja 1 — Genosociograma (A4 Apaisado):</strong> Ajuste automático al espacio A4, letras ampliadas para lectura cómoda y datos sobre fondo blanco.
+          </div>
+          <div class="legend-pills">
+            <span class="pill"><span class="swatch-red"></span> Dobles del Coachee</span>
+            <span class="pill"><span class="swatch-blue"></span> Dobles no coachee (fino)</span>
+            <span class="pill">Margen: ±10 días</span>
+          </div>
+        </div>
+        <div id="svgContainer">
+          <svg id="genoSvg" viewBox="0 0 1440 900" xmlns="http://www.w3.org/2000/svg">
+            <g id="viewportGroup"></g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="sheet-two">
+        <div class="print-only-header">Hoja 2 — Detalle de Dobles Transgeneracionales (Margen ±10 días)</div>
+        <h2>Hoja 2 — Nomenclatura de Dobles y Coincidencias Detectadas</h2>
+
+        <div class="nomenclature-box">
+          <div><strong>D (Doble directo):</strong> Coincidencia de día y mes (±10 días) entre nacimientos o entre fallecimientos.</div>
+          <div><strong>C (Concepción):</strong> Coincidencia (±10 días) con fecha de concepción estimada (~9 meses antes del nacimiento).</div>
+          <div><strong>LM (Línea Maestra):</strong> Coincidencia (±10 días) a 6 meses de distancia en el calendario.</div>
+          <div><strong>M-N (Muerte - Nacimiento/Concepción):</strong> Cruce (±10 días) entre fecha de fallecimiento y nacimiento o concepción.</div>
+        </div>
+
+        <table class="matches-table">
+          <thead>
+            <tr>
+              <th>Ámbito</th>
+              <th>Persona A</th>
+              <th>Persona B</th>
+              <th>Sigla</th>
+              <th>Detalle del cálculo (±10 días)</th>
+            </tr>
+          </thead>
+          <tbody id="matchesTableBody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const SLOT_LABELS = {
+      coachee: "Coachee",
+      father: "Padre",
+      mother: "Madre",
+      pgf: "Abuelo paterno",
+      pgm: "Abuela paterna",
+      mgf: "Abuelo materno",
+      mgm: "Abuela materna",
+      ggf_pgf: "Bisabuelo paterno (P. Ab. Pat.)",
+      ggm_pgf: "Bisabuela paterna (M. Ab. Pat.)",
+      ggf_pgm: "Bisabuelo paterno (P. Ab. Mat.)",
+      ggm_pgm: "Bisabuela paterna (M. Ab. Mat.)",
+      ggf_mgf: "Bisabuelo materno (P. Ab. Mat.)",
+      ggm_mgf: "Bisabuela materna (M. Ab. Mat.)",
+      ggf_mgm: "Bisabuela materna (P. Ab. Mat.)",
+      ggm_mgm: "Bisabuela materna (M. Ab. Mat.)",
+      coachee_partner: "Pareja del Coachee",
+      coachee_child: "Hijo/a o aborto del Coachee"
+    };
+
+    const DAYS_IN_MONTH = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+    const state = {
+      people: {},
+      coacheeBirthOrder: 1,
+      editingId: null,
+      showOptPartners: false,
+      showOptSiblings: false,
+      showOtherBonds: true,
+      pan: { x: 0, y: 0, scale: 1 }
+    };
+
+    function parseDM(dayVal, monthVal) {
+      const d = parseInt(dayVal, 10);
+      const m = parseInt(monthVal, 10);
+      if (Number.isInteger(d) && Number.isInteger(m) && m >= 1 && m <= 12 && d >= 1 && d <= DAYS_IN_MONTH[m]) {
+        return { day: d, month: m };
+      }
+      return { day: null, month: null };
+    }
+
+    function isValidDM(d) {
+      return d && Number.isInteger(d.day) && Number.isInteger(d.month) && d.month >= 1 && d.month <= 12 && d.day >= 1 && d.day <= DAYS_IN_MONTH[d.month];
+    }
+
+    function formatDM(d) {
+      if (!isValidDM(d)) return "";
+      return `${String(d.day).padStart(2, "0")}/${String(d.month).padStart(2, "0")}`;
+    }
+
+    function updatePrintTitle() {
+      const el = document.getElementById("printTreeTitle");
+      if (!el) return;
+      const coachee = state.people.coachee;
+      const name = coachee && coachee.name ? coachee.name.trim() : "";
+      el.textContent = name ? `Árbol Transgeneracional de: ${name}` : "Árbol Transgeneracional de:";
+    }
+
+    function onSlotChange() {
+      const slot = document.getElementById("f_slot").value;
+      const deathRow = document.getElementById("deathFieldsGroup");
+      const decRow = document.getElementById("deceasedCheckRow");
+      const sexSelect = document.getElementById("f_sex");
+      const unionField = document.getElementById("unionStatusField");
+
+      if (slot === "coachee") {
+        deathRow.classList.add("hidden");
+        decRow.classList.add("hidden");
+        unionField.classList.add("hidden");
+        sexSelect.innerHTML = `<option value="F">Mujer (○)</option><option value="M">Hombre (△)</option>`;
+      } else if (slot === "coachee_child") {
+        deathRow.classList.remove("hidden");
+        decRow.classList.remove("hidden");
+        unionField.classList.add("hidden");
+        sexSelect.innerHTML = `
+          <option value="F">Hija (○)</option>
+          <option value="M">Hijo (△)</option>
+          <option value="miscarriage">Aborto espontáneo (△)</option>
+          <option value="abortion">Aborto provocado (✕)</option>
+        `;
+      } else {
+        deathRow.classList.remove("hidden");
+        decRow.classList.remove("hidden");
+        unionField.classList.remove("hidden");
+        sexSelect.innerHTML = `<option value="F">Mujer (○)</option><option value="M">Hombre (△)</option>`;
+        if (["father", "pgf", "mgf", "ggf_pgf", "ggf_pgm", "ggf_mgf", "ggf_mgm"].includes(slot)) {
+          sexSelect.value = "M";
+        } else if (["mother", "pgm", "mgm", "ggm_pgf", "ggm_pgm", "ggm_mgf", "ggm_mgm"].includes(slot)) {
+          sexSelect.value = "F";
+        }
+      }
+    }
+
+    function addOrUpdatePersonToTree() {
+      const slot = document.getElementById("f_slot").value;
+      const name = document.getElementById("f_name").value.trim();
+      const birth = parseDM(document.getElementById("f_bDay").value, document.getElementById("f_bMonth").value);
+      const death = parseDM(document.getElementById("f_dDay").value, document.getElementById("f_dMonth").value);
+      const sexChoice = document.getElementById("f_sex").value;
+      const unionStatus = document.getElementById("f_unionStatus").value;
+      const deceased = document.getElementById("f_deceased").checked || isValidDM(death);
+
+      let sex = sexChoice;
+      let kind = "normal";
+      if (sexChoice === "miscarriage") {
+        sex = "M";
+        kind = "miscarriage";
+      } else if (sexChoice === "abortion") {
+        sex = "N";
+        kind = "abortion";
+      }
+
+      const id = state.editingId || (slot === "coachee_child"
+        ? "cch_" + Date.now() + "_" + Math.floor(Math.random() * 1000)
+        : slot);
+
+      state.people[id] = {
+        id,
+        slot,
+        role: SLOT_LABELS[slot] || slot,
+        name: name || SLOT_LABELS[slot],
+        sex,
+        kind,
+        deceased: slot === "coachee" ? false : deceased,
+        birth,
+        death: slot === "coachee" ? { day: null, month: null } : death,
+        unionStatus: unionStatus || "marriage",
+        parentUnion: slot === "coachee_child" ? "coachee_main" : null
+      };
+
+      state.editingId = null;
+      document.getElementById("editingBadge").textContent = "";
+      clearMainForm();
+      renderAll();
+    }
+
+    function editPerson(id) {
+      const p = state.people[id];
+      if (!p) return;
+      state.editingId = id;
+      document.getElementById("editingBadge").textContent = `Editando: ${p.role}`;
+
+      if (p.slot && document.querySelector(`#f_slot option[value="${p.slot}"]`)) {
+        document.getElementById("f_slot").value = p.slot;
+      }
+      onSlotChange();
+      document.getElementById("f_name").value = p.name || "";
+      document.getElementById("f_bDay").value = p.birth.day || "";
+      document.getElementById("f_bMonth").value = p.birth.month || "";
+      document.getElementById("f_dDay").value = p.death.day || "";
+      document.getElementById("f_dMonth").value = p.death.month || "";
+      document.getElementById("f_sex").value = p.kind === "miscarriage" ? "miscarriage" : p.kind === "abortion" ? "abortion" : p.sex;
+      document.getElementById("f_unionStatus").value = p.unionStatus || "marriage";
+      document.getElementById("f_deceased").checked = !!p.deceased;
+    }
+
+    function removePerson(id) {
+      if (state.editingId === id) {
+        state.editingId = null;
+        document.getElementById("editingBadge").textContent = "";
+      }
+      delete state.people[id];
+      renderAll();
+    }
+
+    function clearMainForm() {
+      state.editingId = null;
+      document.getElementById("editingBadge").textContent = "";
+      document.getElementById("f_name").value = "";
+      document.getElementById("f_bDay").value = "";
+      document.getElementById("f_bMonth").value = "";
+      document.getElementById("f_dDay").value = "";
+      document.getElementById("f_dMonth").value = "";
+      document.getElementById("f_deceased").checked = false;
+      onSlotChange();
+    }
+
+    function toggleOptionalSection(which) {
+      if (which === "partners") {
+        state.showOptPartners = !state.showOptPartners;
+        document.getElementById("optPartnersBox").classList.toggle("hidden", !state.showOptPartners);
+        document.getElementById("btnOptPartners").classList.toggle("open", state.showOptPartners);
+      } else if (which === "siblings") {
+        state.showOptSiblings = !state.showOptSiblings;
+        document.getElementById("optSiblingsBox").classList.toggle("hidden", !state.showOptSiblings);
+        document.getElementById("btnOptSiblings").classList.toggle("open", state.showOptSiblings);
+      }
+      renderAll();
+    }
+
+    function updateCoacheeBirthOrder(val) {
+      state.coacheeBirthOrder = parseInt(val, 10) || 1;
+      renderAll();
+    }
+
+    function addExtraPartnerWithChild() {
+      const owner = document.getElementById("ep_owner").value;
+      const name = document.getElementById("ep_name").value.trim();
+      const birth = parseDM(document.getElementById("ep_bDay").value, document.getElementById("ep_bMonth").value);
+      const death = parseDM(document.getElementById("ep_dDay").value, document.getElementById("ep_dMonth").value);
+      const sex = document.getElementById("ep_sex").value;
+      const unionStatus = document.getElementById("ep_union").value;
+
+      const partnerId = "ep_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+      const ownerLabel = owner === "coachee" ? "Coachee" : owner === "father" ? "Padre" : "Madre";
+
+      state.people[partnerId] = {
+        id: partnerId,
+        slot: "extra_partner",
+        role: `Otra pareja (${ownerLabel})`,
+        name: name || `Pareja (${ownerLabel})`,
+        sex,
+        kind: "normal",
+        deceased: isValidDM(death),
+        birth,
+        death,
+        unionStatus,
+        extraOwner: owner
+      };
+
+      const cName = document.getElementById("ep_childName").value.trim();
+      const cBirth = parseDM(document.getElementById("ep_cbDay").value, document.getElementById("ep_cbMonth").value);
+      const cSex = document.getElementById("ep_cSex").value;
+
+      if (cName || isValidDM(cBirth)) {
+        const childId = "epc_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+        state.people[childId] = {
+          id: childId,
+          slot: "extra_child",
+          role: `Hijo/a (${ownerLabel} + pareja)`,
+          name: cName || (cSex === "M" ? "Hijo" : "Hija"),
+          sex: cSex,
+          kind: "normal",
+          deceased: false,
+          birth: cBirth,
+          death: { day: null, month: null },
+          unionStatus: "marriage",
+          parentUnion: partnerId
+        };
+      }
+
+      document.getElementById("ep_name").value = "";
+      document.getElementById("ep_bDay").value = "";
+      document.getElementById("ep_bMonth").value = "";
+      document.getElementById("ep_dDay").value = "";
+      document.getElementById("ep_dMonth").value = "";
+      document.getElementById("ep_childName").value = "";
+      document.getElementById("ep_cbDay").value = "";
+      document.getElementById("ep_cbMonth").value = "";
+
+      renderAll();
+    }
+
+    function addSiblingToTree() {
+      const name = document.getElementById("sib_name").value.trim();
+      const birth = parseDM(document.getElementById("sib_bDay").value, document.getElementById("sib_bMonth").value);
+      const death = parseDM(document.getElementById("sib_dDay").value, document.getElementById("sib_dMonth").value);
+      const sex = document.getElementById("sib_sex").value;
+      const birthOrder = parseInt(document.getElementById("sib_order").value, 10) || 1;
+
+      const sibId = "sib_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+      state.people[sibId] = {
+        id: sibId,
+        slot: "sibling",
+        role: `${birthOrder}.º Hermano/a`,
+        name: name || `${birthOrder}.º Hermano/a`,
+        sex,
+        kind: "normal",
+        deceased: isValidDM(death),
+        birth,
+        death,
+        birthOrder,
+        unionStatus: "marriage",
+        parentUnion: "parents_main"
+      };
+
+      document.getElementById("sib_name").value = "";
+      document.getElementById("sib_bDay").value = "";
+      document.getElementById("sib_bMonth").value = "";
+      document.getElementById("sib_dDay").value = "";
+      document.getElementById("sib_dMonth").value = "";
+
+      renderAll();
+    }
+
+    function getActivePeopleList() {
+      return Object.values(state.people).filter(p => {
+        if (p.slot === "sibling" && !state.showOptSiblings) return false;
+        if ((p.slot === "extra_partner" || p.slot === "extra_child") && !state.showOptPartners) return false;
+        return true;
+      });
+    }
+
+    function renderLoadedPeopleList() {
+      const list = getActivePeopleList();
+      const container = document.getElementById("loadedPeopleList");
+      document.getElementById("loadedCountBadge").textContent = list.length;
+
+      if (list.length === 0) {
+        container.innerHTML = `<div style="font-size:11.5px; color:var(--muted);">Aún no hay personas cargadas. Usa el formulario de arriba y presiona "Agregar al Árbol".</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(p => {
+        const bStr = isValidDM(p.birth) ? `Nac: ${formatDM(p.birth)}` : "Sin fecha nac.";
+        const dStr = isValidDM(p.death) ? ` · Fall: ${formatDM(p.death)}` : (p.deceased ? " · Fallecido/a" : "");
+        return `
+          <div class="loaded-item">
+            <div class="loaded-meta">
+              <strong>${escapeXml(p.name)} <span style="font-weight:500; color:var(--muted);">(${escapeXml(p.role)})</span></strong>
+              <span class="loaded-dates">${bStr}${dStr}</span>
+            </div>
+            <div class="item-btns">
+              <button type="button" class="btn-edit" onclick="editPerson('${p.id}')">Editar</button>
+              <button type="button" class="btn-del" onclick="removePerson('${p.id}')">×</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function dmToDayOfYear(d) {
+      let total = 0;
+      for (let m = 1; m < d.month; m++) total += DAYS_IN_MONTH[m];
+      total += d.day;
+      return total;
+    }
+
+    function diffCircularDays(a, b) {
+      const raw = Math.abs(a - b);
+      return Math.min(raw, 365 - raw);
+    }
+
+    function addMonthsDM(d, deltaMonths) {
+      if (!isValidDM(d)) return null;
+      let m = d.month + deltaMonths;
+      while (m > 12) m -= 12;
+      while (m < 1) m += 12;
+      const day = Math.min(d.day, DAYS_IN_MONTH[m]);
+      return { day, month: m };
+    }
+
+    function getPersonEvents(person) {
+      const events = [];
+      if (isValidDM(person.birth)) {
+        events.push({ type: "N", label: `Nac. ${formatDM(person.birth)}`, dm: person.birth });
+        const concBefore = addMonthsDM(person.birth, -9);
+        if (concBefore) events.push({ type: "C", label: `Conc. ~${formatDM(concBefore)}`, dm: concBefore });
+        const lmPlus = addMonthsDM(person.birth, 6);
+        if (lmPlus) events.push({ type: "LM", label: `LM ${formatDM(lmPlus)}`, dm: lmPlus });
+      }
+      if (isValidDM(person.death)) {
+        events.push({ type: "M", label: `Fall. ${formatDM(person.death)}`, dm: person.death });
+      }
+      return events;
+    }
+
+    function classifyPairAcronym(evA, evB) {
+      if (evA.type === "N" && evB.type === "N") return "D";
+      if (evA.type === "M" && evB.type === "M") return "D";
+      if (evA.type === "C" || evB.type === "C") {
+        if (evA.type === "M" || evB.type === "M") return "M-N";
+        return "C";
+      }
+      if (evA.type === "LM" || evB.type === "LM") return "LM";
+      if ((evA.type === "M" && evB.type === "N") || (evA.type === "N" && evB.type === "M")) return "M-N";
+      return null;
+    }
+
+    function computeAllBonds() {
+      const people = getActivePeopleList();
+      const bonds = [];
+
+      for (let i = 0; i < people.length; i++) {
+        for (let j = i + 1; j < people.length; j++) {
+          const pA = people[i];
+          const pB = people[j];
+          const evsA = getPersonEvents(pA);
+          const evsB = getPersonEvents(pB);
+          const codesSet = new Set();
+          const details = [];
+
+          for (const eA of evsA) {
+            for (const eB of evsB) {
+              const diff = diffCircularDays(dmToDayOfYear(eA.dm), dmToDayOfYear(eB.dm));
+              if (diff <= 10) {
+                const code = classifyPairAcronym(eA, eB);
+                if (code) {
+                  codesSet.add(code);
+                  details.push(`${eA.label} ↔ ${eB.label} (dif. ${diff}d)`);
+                }
+              }
+            }
+          }
+
+          if (codesSet.size > 0) {
+            const involvesCoachee = pA.id === "coachee" || pB.id === "coachee";
+            bonds.push({
+              idA: pA.id,
+              idB: pB.id,
+              nameA: pA.name || pA.role,
+              nameB: pB.name || pB.role,
+              roleA: pA.role,
+              roleB: pB.role,
+              label: Array.from(codesSet).join(" · "),
+              details: details.join(" | "),
+              involvesCoachee
+            });
+          }
+        }
+      }
+      return bonds;
+    }
+
+    function computeLayout() {
+      const positions = {};
+      const partnerLeads = [];
+      const filiationLines = [];
+      const unions = [];
+
+      const yGG = 92;
+      const yG = 232;
+      const yP = 378;
+      const ySib = 552;
+      const yCoachee = 578;
+      const yCh = 752;
+
+      const ggX = {
+        ggf_pgf: 110,
+        ggm_pgf: 205,
+        ggf_pgm: 315,
+        ggm_pgm: 410,
+        ggf_mgf: 1030,
+        ggm_mgf: 1125,
+        ggf_mgm: 1235,
+        ggm_mgm: 1330
+      };
+      Object.entries(ggX).forEach(([id, x]) => {
+        if (state.people[id]) positions[id] = { x, y: yGG, person: state.people[id] };
+      });
+
+      const gX = { pgf: 158, pgm: 362, mgf: 1078, mgm: 1282 };
+      Object.entries(gX).forEach(([id, x]) => {
+        if (state.people[id]) positions[id] = { x, y: yG, person: state.people[id] };
+      });
+
+      const fatherX = 260;
+      const motherX = 1180;
+      if (state.people.father) positions.father = { x: fatherX, y: yP, person: state.people.father };
+      if (state.people.mother) positions.mother = { x: motherX, y: yP, person: state.people.mother };
+
+      const parentMidX = (fatherX + motherX) / 2;
+
+      const sibs = state.showOptSiblings
+        ? Object.values(state.people).filter(p => p.slot === "sibling")
+        : [];
+
+      const cohort = [];
+      if (state.people.coachee) {
+        cohort.push({ ...state.people.coachee, isCoachee: true, birthOrder: state.coacheeBirthOrder || 1 });
+      }
+      sibs.forEach(s => {
+        cohort.push({ ...s, isCoachee: false, birthOrder: s.birthOrder || 1 });
+      });
+      cohort.sort((a, b) => (a.birthOrder || 1) - (b.birthOrder || 1));
+
+      const spacingX = 104;
+      const startCohortX = parentMidX - ((cohort.length - 1) * spacingX) / 2;
+
+      cohort.forEach((m, idx) => {
+        const x = startCohortX + idx * spacingX;
+        const y = m.isCoachee ? yCoachee : ySib;
+        positions[m.id] = { x, y, person: state.people[m.id] };
+      });
+
+      const coacheeX = positions.coachee ? positions.coachee.x : parentMidX;
+      const coacheeY = positions.coachee ? positions.coachee.y : yCoachee;
+
+      if (state.people.coachee_partner) {
+        positions.coachee_partner = {
+          x: coacheeX + 150,
+          y: coacheeY,
+          person: state.people.coachee_partner
+        };
+      }
+
+      const extraPartners = state.showOptPartners
+        ? Object.values(state.people).filter(p => p.slot === "extra_partner")
+        : [];
+
+      extraPartners.forEach((ep, idx) => {
+        if (ep.extraOwner === "coachee") {
+          positions[ep.id] = { x: coacheeX + 265 + idx * 105, y: coacheeY, person: ep };
+        } else if (ep.extraOwner === "father") {
+          positions[ep.id] = { x: fatherX - 130 - idx * 105, y: yP, person: ep };
+        } else if (ep.extraOwner === "mother") {
+          positions[ep.id] = { x: motherX + 130 + idx * 105, y: yP, person: ep };
+        }
+      });
+
+      const mainChildren = Object.values(state.people).filter(p => p.slot === "coachee_child");
+      mainChildren.forEach((ch, idx) => {
+        const startX = coacheeX - ((mainChildren.length - 1) * 96) / 2;
+        positions[ch.id] = { x: startX + idx * 96, y: yCh, person: ch };
+      });
+
+      const extraChildren = state.showOptPartners
+        ? Object.values(state.people).filter(p => p.slot === "extra_child")
+        : [];
+
+      extraChildren.forEach((ec, idx) => {
+        const pNode = positions[ec.parentUnion];
+        const baseX = pNode ? pNode.x : coacheeX + 210;
+        positions[ec.id] = { x: baseX + idx * 92, y: yCh, person: ec };
+      });
+
+      function addCoupleUnionAndFiliation(idA, idB, unionStatus, childNodes, unionY, dropOffset = 34) {
+        const a = positions[idA];
+        const b = positions[idB];
+        if (!a || !b) return;
+        const left = a.x < b.x ? a : b;
+        const right = a.x < b.x ? b : a;
+        const midX = (left.x + right.x) / 2;
+
+        partnerLeads.push({ x1: left.x, y1: left.y + 18, x2: left.x, y2: unionY });
+        partnerLeads.push({ x1: right.x, y1: right.y + 18, x2: right.x, y2: unionY });
+
+        unions.push({
+          x1: left.x,
+          x2: right.x,
+          y: unionY,
+          status: unionStatus || "marriage"
+        });
+
+        if (childNodes && childNodes.length > 0) {
+          if (childNodes.length === 1) {
+            const ch = childNodes[0];
+            const elbowY = unionY + dropOffset;
+            filiationLines.push({ x1: midX, y1: unionY, x2: midX, y2: elbowY });
+            filiationLines.push({ x1: midX, y1: elbowY, x2: ch.x, y2: elbowY });
+            filiationLines.push({ x1: ch.x, y1: elbowY, x2: ch.x, y2: ch.y - 20 });
+          } else {
+            const minX = Math.min(...childNodes.map(c => c.x));
+            const maxX = Math.max(...childNodes.map(c => c.x));
+            const barY = unionY + dropOffset;
+            filiationLines.push({ x1: midX, y1: unionY, x2: midX, y2: barY });
+            filiationLines.push({ x1: minX, y1: barY, x2: maxX, y2: barY });
+            childNodes.forEach(ch => {
+              filiationLines.push({ x1: ch.x, y1: barY, x2: ch.x, y2: ch.y - 20 });
+            });
+          }
+        }
+      }
+
+      addCoupleUnionAndFiliation("ggf_pgf", "ggm_pgf", state.people.ggf_pgf?.unionStatus, [positions.pgf].filter(Boolean), 152, 36);
+      addCoupleUnionAndFiliation("ggf_pgm", "ggm_pgm", state.people.ggf_pgm?.unionStatus, [positions.pgm].filter(Boolean), 152, 36);
+      addCoupleUnionAndFiliation("ggf_mgf", "ggm_mgf", state.people.ggf_mgf?.unionStatus, [positions.mgf].filter(Boolean), 152, 36);
+      addCoupleUnionAndFiliation("ggf_mgm", "ggm_mgm", state.people.ggf_mgm?.unionStatus, [positions.mgm].filter(Boolean), 152, 36);
+
+      addCoupleUnionAndFiliation("pgf", "pgm", state.people.pgf?.unionStatus, [positions.father].filter(Boolean), 296, 38);
+      addCoupleUnionAndFiliation("mgf", "mgm", state.people.mgf?.unionStatus, [positions.mother].filter(Boolean), 296, 38);
+
+      const parentUnionY = 462;
+      if (positions.father && positions.mother) {
+        partnerLeads.push({ x1: fatherX, y1: yP + 18, x2: fatherX, y2: parentUnionY });
+        partnerLeads.push({ x1: motherX, y1: yP + 18, x2: motherX, y2: parentUnionY });
+        unions.push({
+          x1: fatherX,
+          x2: motherX,
+          y: parentUnionY,
+          status: state.people.father.unionStatus || "marriage"
+        });
+      }
+
+      if (cohort.length > 0) {
+        const cohortNodes = cohort.map(m => positions[m.id]).filter(Boolean);
+        const barY = 504;
+        filiationLines.push({ x1: parentMidX, y1: parentUnionY, x2: parentMidX, y2: barY });
+        if (cohortNodes.length === 1) {
+          const n = cohortNodes[0];
+          filiationLines.push({ x1: parentMidX, y1: barY, x2: n.x, y2: barY });
+          filiationLines.push({ x1: n.x, y1: barY, x2: n.x, y2: n.y - 20 });
+        } else {
+          const minX = Math.min(...cohortNodes.map(n => n.x));
+          const maxX = Math.max(...cohortNodes.map(n => n.x));
+          filiationLines.push({ x1: minX, y1: barY, x2: maxX, y2: barY });
+          cohortNodes.forEach(n => {
+            filiationLines.push({ x1: n.x, y1: barY, x2: n.x, y2: n.y - 20 });
+          });
+        }
+      }
+
+      const mainChildNodes = mainChildren.map(c => positions[c.id]).filter(Boolean);
+      if (positions.coachee && positions.coachee_partner) {
+        addCoupleUnionAndFiliation("coachee", "coachee_partner", state.people.coachee_partner.unionStatus, mainChildNodes, 656, 42);
+      } else if (positions.coachee && mainChildNodes.length > 0) {
+        const barY = 668;
+        filiationLines.push({ x1: coacheeX, y1: coacheeY + 18, x2: coacheeX, y2: barY });
+        if (mainChildNodes.length === 1) {
+          const ch = mainChildNodes[0];
+          filiationLines.push({ x1: coacheeX, y1: barY, x2: ch.x, y2: barY });
+          filiationLines.push({ x1: ch.x, y1: barY, x2: ch.x, y2: ch.y - 20 });
+        } else {
+          const minX = Math.min(...mainChildNodes.map(c => c.x));
+          const maxX = Math.max(...mainChildNodes.map(c => c.x));
+          filiationLines.push({ x1: minX, y1: barY, x2: maxX, y2: barY });
+          mainChildNodes.forEach(ch => {
+            filiationLines.push({ x1: ch.x, y1: barY, x2: ch.x, y2: ch.y - 20 });
+          });
+        }
+      }
+
+      extraPartners.forEach(ep => {
+        const ownerId = ep.extraOwner;
+        const pKids = extraChildren.filter(ec => ec.parentUnion === ep.id).map(ec => positions[ec.id]).filter(Boolean);
+        const uY = ownerId === "coachee" ? 668 : 440;
+        addCoupleUnionAndFiliation(ownerId, ep.id, ep.unionStatus, pKids, uY, 36);
+      });
+
+      return { positions, partnerLeads, filiationLines, unions };
+    }
+
+    function splitNamesTwoLines(raw) {
+      const clean = (raw || "").trim();
+      if (!clean) return [];
+      const words = clean.split(/\s+/);
+      if (words.length <= 2) return [clean];
+      const mid = Math.ceil(words.length / 2);
+      return [words.slice(0, mid).join(" "), words.slice(mid).join(" ")];
+    }
+
+    function getAdaptiveMetrics(memberCount) {
+      if (memberCount <= 5) {
+        return {
+          r: 23,
+          nameFont: 13.5,
+          dateFont: 12,
+          bondFont: 11.5,
+          lineGap: 15
+        };
+      }
+      if (memberCount <= 12) {
+        return {
+          r: 20,
+          nameFont: 12,
+          dateFont: 11,
+          bondFont: 10.5,
+          lineGap: 13.5
+        };
+      }
+      return {
+        r: 18,
+        nameFont: 11,
+        dateFont: 10,
+        bondFont: 10,
+        lineGap: 12.5
+      };
+    }
+
+    function renderSvg(bonds) {
+      const vp = document.getElementById("viewportGroup");
+      const { positions, partnerLeads, filiationLines, unions } = computeLayout();
+      const activeCount = Object.keys(positions).length;
+      const m = getAdaptiveMetrics(activeCount);
+      const r = m.r;
+
+      let html = `<g id="contentBoundsGroup">`;
+
+      partnerLeads.forEach(l => {
+        html += `<line x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}" stroke="#1b222c" stroke-width="1.35" />`;
+      });
+
+      filiationLines.forEach(l => {
+        html += `<line x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}" stroke="#1b222c" stroke-width="0.95" />`;
+      });
+
+      unions.forEach(u => {
+        const midX = (u.x1 + u.x2) / 2;
+        if (u.status === "marriage") {
+          html += `<line x1="${u.x1}" y1="${u.y - 3}" x2="${u.x2}" y2="${u.y - 3}" stroke="#1b222c" stroke-width="1.7" />`;
+          html += `<line x1="${u.x1}" y1="${u.y + 3}" x2="${u.x2}" y2="${u.y + 3}" stroke="#1b222c" stroke-width="1.7" />`;
+        } else {
+          html += `<line x1="${u.x1}" y1="${u.y}" x2="${u.x2}" y2="${u.y}" stroke="#1b222c" stroke-width="1.7" />`;
+        }
+        if (u.status === "divorce") {
+          html += `<line x1="${midX - 6}" y1="${u.y - 10}" x2="${midX - 1}" y2="${u.y + 10}" stroke="#1b222c" stroke-width="1.7" />`;
+          html += `<line x1="${midX + 1}" y1="${u.y - 10}" x2="${midX + 6}" y2="${u.y + 10}" stroke="#1b222c" stroke-width="1.7" />`;
+        }
+      });
+
+      const visibleBonds = bonds.filter(b => b.involvesCoachee || state.showOtherBonds);
+      visibleBonds.forEach((b, idx) => {
+        const pA = positions[b.idA];
+        const pB = positions[b.idB];
+        if (!pA || !pB) return;
+
+        const strokeColor = b.involvesCoachee ? "#c92a2a" : "#2563eb";
+        const strokeWidth = b.involvesCoachee ? "1.65" : "1.1";
+
+        const cx = (pA.x + pB.x) / 2;
+        const cy = (pA.y + pB.y) / 2 - 42 - (idx % 4) * 14;
+        const dPath = `M ${pA.x} ${pA.y} Q ${cx} ${cy} ${pB.x} ${pB.y}`;
+
+        html += `<path d="${dPath}" fill="none" stroke="${strokeColor}" stroke-width="${strokeWidth}" opacity="0.9" />`;
+
+        const tx = 0.25 * pA.x + 0.5 * cx + 0.25 * pB.x;
+        const ty = 0.25 * pA.y + 0.5 * cy + 0.25 * pB.y;
+        const boxW = Math.max(32, b.label.length * 7.5 + 10);
+        html += `
+          <g transform="translate(${tx}, ${ty})">
+            <rect x="${-boxW / 2}" y="-9.5" width="${boxW}" height="17" rx="3" fill="#ffffff" stroke="${strokeColor}" stroke-width="1" />
+            <text x="0" y="3.5" text-anchor="middle" font-size="${m.bondFont}" font-weight="700" fill="${strokeColor}">${b.label}</text>
+          </g>
+        `;
+      });
+
+      Object.values(positions).forEach(({ x, y, person }) => {
+        if (!person) return;
+        const kind = person.kind || "normal";
+
+        html += `<g transform="translate(${x}, ${y})">`;
+
+        if (kind === "miscarriage") {
+          html += `<polygon points="0,-15 15,12 -15,12" fill="#ffffff" stroke="#1b222c" stroke-width="1.9" />`;
+        } else if (kind === "abortion") {
+          html += `<rect x="-12" y="-12" width="24" height="24" fill="#ffffff" />`;
+          html += `<line x1="-11" y1="-11" x2="11" y2="11" stroke="#1b222c" stroke-width="2.1" />`;
+          html += `<line x1="11" y1="-11" x2="-11" y2="11" stroke="#1b222c" stroke-width="2.1" />`;
+        } else if (person.sex === "M") {
+          const triTop = -r - 2;
+          const triBot = r;
+          const triSide = r + 5;
+          html += `<polygon points="0,${triTop} ${triSide},${triBot} ${-triSide},${triBot}" fill="#ffffff" stroke="#1b222c" stroke-width="1.9" />`;
+          if (person.id === "coachee" && kind === "normal") {
+            html += `<polygon points="0,${triTop - 5} ${triSide + 6},${triBot + 4} ${-(triSide + 6)},${triBot + 4}" fill="none" stroke="#1b222c" stroke-width="1.4" />`;
+          }
+        } else {
+          html += `<circle cx="0" cy="0" r="${r}" fill="#ffffff" stroke="#1b222c" stroke-width="1.9" />`;
+          if (person.id === "coachee" && kind === "normal") {
+            html += `<circle cx="0" cy="0" r="${r + 4.5}" fill="none" stroke="#1b222c" stroke-width="1.4" />`;
+          }
+        }
+
+        if (person.deceased && kind !== "abortion") {
+          html += `<line x1="${-r - 4}" y1="${r + 5}" x2="${r + 4}" y2="${-r - 5}" stroke="#1b222c" stroke-width="1.7" />`;
+        }
+
+        let labelOffsetY = r + m.lineGap + 2;
+        const nameLines = splitNamesTwoLines(person.name);
+        nameLines.forEach((lineTxt) => {
+          const w = Math.max(44, lineTxt.length * (m.nameFont * 0.68) + 12);
+          html += `<rect x="${-w / 2}" y="${labelOffsetY - m.nameFont + 1}" width="${w}" height="${m.nameFont + 3}" rx="2" fill="#ffffff" />`;
+          html += `<text x="0" y="${labelOffsetY}" text-anchor="middle" font-size="${m.nameFont}" font-weight="600" fill="#1b222c">${escapeXml(lineTxt)}</text>`;
+          labelOffsetY += m.lineGap;
+        });
+
+        const bStr = isValidDM(person.birth) ? formatDM(person.birth) : "";
+        const dStr = isValidDM(person.death) ? `†${formatDM(person.death)}` : "";
+        const dateLine = [bStr, dStr].filter(Boolean).join(" ");
+        if (dateLine) {
+          const dw = Math.max(42, dateLine.length * (m.dateFont * 0.65) + 12);
+          html += `<rect x="${-dw / 2}" y="${labelOffsetY - m.dateFont + 1}" width="${dw}" height="${m.dateFont + 3}" rx="2" fill="#ffffff" />`;
+          html += `<text x="0" y="${labelOffsetY}" text-anchor="middle" font-size="${m.dateFont}" font-weight="600" fill="#334155">${escapeXml(dateLine)}</text>`;
+        }
+
+        html += `</g>`;
+      });
+
+      html += `</g>`;
+      vp.innerHTML = `<g id="panZoomLayer" transform="translate(${state.pan.x}, ${state.pan.y}) scale(${state.pan.scale})">${html}</g>`;
+    }
+
+    function fitTreeToScreen(forPrint = false) {
+      const svg = document.getElementById("genoSvg");
+      const boundsEl = document.getElementById("contentBoundsGroup");
+      if (!svg || !boundsEl) return;
+
+      const bbox = boundsEl.getBBox();
+      if (!bbox || bbox.width <= 0 || bbox.height <= 0) {
+        state.pan = { x: 0, y: 0, scale: 1 };
+        renderAll();
+        return;
+      }
+
+      const viewW = 1440;
+      const viewH = 900;
+      const pad = forPrint ? 20 : 36;
+      const availW = viewW - pad * 2;
+      const availH = viewH - pad * 2;
+
+      const memberCount = Object.keys(state.people).length;
+      const maxScale = forPrint
+        ? (memberCount <= 5 ? 1.45 : memberCount <= 10 ? 1.25 : 1.15)
+        : (memberCount <= 5 ? 1.35 : 1.15);
+
+      const scaleX = availW / bbox.width;
+      const scaleY = availH / bbox.height;
+      const targetScale = Math.max(0.45, Math.min(maxScale, scaleX, scaleY));
+
+      const bboxCenterX = bbox.x + bbox.width / 2;
+      const bboxCenterY = bbox.y + bbox.height / 2;
+
+      state.pan = {
+        scale: targetScale,
+        x: viewW / 2 - bboxCenterX * targetScale,
+        y: viewH / 2 - bboxCenterY * targetScale
+      };
+
+      renderAll();
+    }
+
+    function handlePrintA4() {
+      updatePrintTitle();
+      fitTreeToScreen(true);
+      setTimeout(() => {
+        window.print();
+      }, 60);
+    }
+
+    function escapeXml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderMatchesTable(bonds) {
+      const tbody = document.getElementById("matchesTableBody");
+      const visible = bonds.filter(b => b.involvesCoachee || state.showOtherBonds);
+
+      if (visible.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5">No hay dobles detectados dentro del margen de ±10 días con los filtros actuales.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = visible
+        .map(b => `
+          <tr>
+            <td>${b.involvesCoachee ? `<span class="badge-coachee">Coachee</span>` : `<span class="badge-other">Clan</span>`}</td>
+            <td><strong>${escapeXml(b.nameA)}</strong> (${escapeXml(b.roleA)})</td>
+            <td><strong>${escapeXml(b.nameB)}</strong> (${escapeXml(b.roleB)})</td>
+            <td><strong>${escapeXml(b.label)}</strong></td>
+            <td>${escapeXml(b.details)}</td>
+          </tr>`)
+        .join("");
+    }
+
+    function toggleOtherBonds() {
+      state.showOtherBonds = !state.showOtherBonds;
+      const btn = document.getElementById("btnToggleOtherBonds");
+      if (state.showOtherBonds) {
+        btn.textContent = "Ocultar dobles no coachee (azules)";
+        btn.classList.add("toggle-active");
+      } else {
+        btn.textContent = "Mostrar dobles no coachee (azules)";
+        btn.classList.remove("toggle-active");
+      }
+      renderAll();
+    }
+
+    (function setupPanZoom() {
+      const container = document.getElementById("svgContainer");
+      let isDragging = false;
+      let startX = 0;
+      let startY = 0;
+
+      container.addEventListener("mousedown", e => {
+        isDragging = true;
+        container.classList.add("dragging");
+        startX = e.clientX - state.pan.x;
+        startY = e.clientY - state.pan.y;
+      });
+
+      window.addEventListener("mousemove", e => {
+        if (!isDragging) return;
+        state.pan.x = e.clientX - startX;
+        state.pan.y = e.clientY - startY;
+        renderAll();
+      });
+
+      window.addEventListener("mouseup", () => {
+        isDragging = false;
+        container.classList.remove("dragging");
+      });
+
+      container.addEventListener("wheel", e => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.08 : 0.92;
+        state.pan.scale = Math.max(0.45, Math.min(2.2, state.pan.scale * factor));
+        renderAll();
+      }, { passive: false });
+    })();
+
+    function loadExampleCase() {
+      state.people = {
+        coachee: { id: "coachee", slot: "coachee", role: "Coachee", name: "Lucía María Elena", sex: "F", kind: "normal", deceased: false, birth: { day: 14, month: 5 }, death: { day: null, month: null }, unionStatus: "marriage" },
+        father: { id: "father", slot: "father", role: "Padre", name: "Raúl Oscar", sex: "M", kind: "normal", deceased: true, birth: { day: 18, month: 5 }, death: { day: 22, month: 11 }, unionStatus: "marriage" },
+        mother: { id: "mother", slot: "mother", role: "Madre", name: "Silvia Teresa", sex: "F", kind: "normal", deceased: false, birth: { day: 10, month: 8 }, death: { day: null, month: null }, unionStatus: "marriage" },
+        pgf: { id: "pgf", slot: "pgf", role: "Abuelo paterno", name: "Juan José", sex: "M", kind: "normal", deceased: true, birth: { day: 20, month: 11 }, death: { day: null, month: null }, unionStatus: "marriage" },
+        pgm: { id: "pgm", slot: "pgm", role: "Abuela paterna", name: "María del Socorro", sex: "F", kind: "normal", deceased: true, birth: { day: 12, month: 5 }, death: { day: null, month: null }, unionStatus: "marriage" },
+        mgf: { id: "mgf", slot: "mgf", role: "Abuelo materno", name: "Pedro Antonio", sex: "M", kind: "normal", deceased: true, birth: { day: 8, month: 2 }, death: { day: null, month: null }, unionStatus: "marriage" },
+        mgm: { id: "mgm", slot: "mgm", role: "Abuela materna", name: "María Rosa Etelvina", sex: "F", kind: "normal", deceased: true, birth: { day: 15, month: 8 }, death: { day: null, month: null }, unionStatus: "marriage" },
+        coachee_partner: { id: "coachee_partner", slot: "coachee_partner", role: "Pareja del Coachee", name: "Martín Andrés", sex: "M", kind: "normal", deceased: false, birth: { day: 16, month: 5 }, death: { day: null, month: null }, unionStatus: "marriage" },
+        cch_ex1: { id: "cch_ex1", slot: "coachee_child", role: "Hijo/a o aborto del Coachee", name: "Camila Paz", sex: "F", kind: "normal", deceased: false, birth: { day: 11, month: 8 }, death: { day: null, month: null }, parentUnion: "coachee_main" }
+      };
+      state.coacheeBirthOrder = 1;
+      document.getElementById("coachee_order_select").value = "1";
+      onSlotChange();
+      renderAll();
+      fitTreeToScreen(false);
+    }
+
+    function renderAll() {
+      updatePrintTitle();
+      renderLoadedPeopleList();
+      const bonds = computeAllBonds();
+      renderSvg(bonds);
+      renderMatchesTable(bonds);
+    }
+
+    onSlotChange();
+    renderAll();
+  </script>
+</body>
+</html>
